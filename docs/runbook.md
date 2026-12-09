@@ -184,6 +184,23 @@ systemctl status polar-digital-display      # active (running)
 Then test it: pull the plug and plug it back in several times, including during the first
 minute of boot. It should come back by itself every time.
 
+### If `/` still says `ext4`
+
+Compare `uname -r` with the versions in `ls /boot/initrd.img-*`. If the running kernel isn't
+one of them (for example it ends `-v8+`, which is what `rpi-update` installs), the read-only
+layer can't load and the Pi quietly starts up writable. Put the standard kernel back, using
+the `-v8` version from that `ls` as `<version>`:
+
+```bash
+sudo mount -o remount,rw /boot/firmware
+sudo apt update
+sudo apt install --reinstall -y raspi-firmware linux-image-<version>
+cmp /boot/firmware/kernel8.img /boot/vmlinuz-<version> && echo "kernel OK"
+sudo reboot                                  # only if it printed "kernel OK"
+```
+
+Never run `rpi-update` on this Pi.
+
 ---
 
 ## Part 8. Day-to-day
