@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Polar Digital Display</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-rotation-minutes="{{ rotation_interval_minutes }}">
+<div id="viewport">
+  <button id="rotation-toggle" class="rotation-toggle" type="button" aria-pressed="true" hidden>&#x21bb;</button>
+  <div id="track">
+
+    <section id="screen-training" class="screen">
+      <div class="screen-body">
+        <div class="header-row">
+          <span id="season-week" class="accent-label"></span>
+          <span id="clock" class="dim-label"></span>
+        </div>
+        <div class="divider"></div>
+
+        <div id="plan-message" class="plan-message" hidden></div>
+
+        <div id="training-body" class="training-body" hidden>
+          <span id="theme-label" class="theme-label" hidden></span>
+
+          <div class="training-columns">
+            <div class="training-left">
+              <div class="section-label">THIS WEEK'S RUNNING</div>
+              <div class="big-number">
+                <span id="done-label" class="big-number-value"></span>
+                <span id="target-label" class="big-number-target"></span>
+              </div>
+              <div class="bar-track"><div id="bar-fill" class="bar-fill"></div></div>
+              <div class="remaining-row">
+                <span id="remaining-label" class="remaining-value"></span>
+                <span id="days-left-label" class="dim-label"></span>
+              </div>
+            </div>
+
+            <div class="vdivider"></div>
+
+            <div class="training-right">
+              <span id="status-tag" class="status-tag" hidden></span>
+              <div id="coaching-headline" class="coaching-headline"></div>
+              <div id="coaching-body" class="coaching-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-goal" class="screen">
+      <div class="screen-body">
+        <div class="header-row">
+          <span id="goal-position" class="goal-position-label"></span>
+        </div>
+
+        <h1 id="goal-title" class="goal-title"></h1>
+        <p id="goal-why" class="goal-why" hidden><span id="goal-why-prefix" class="goal-why-prefix" hidden>Why: </span><span id="goal-why-text"></span></p>
+
+        <div class="divider"></div>
+
+        <div id="goal-stats-row" class="stat-row" hidden>
+          <div class="stat-block">
+            <span class="section-label">LAST CHECK-IN</span>
+            <span id="goal-last-check-in" class="stat-value accent"></span>
+            <span id="goal-check-in-encouragement" class="encouragement-text" hidden></span>
+          </div>
+          <div class="vdivider"></div>
+          <div class="stat-block">
+            <span class="section-label">ESTIMATED COMPLETION</span>
+            <span id="goal-estimated-completion" class="stat-value"></span>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+      <button id="next-goal-btn" class="next-btn" type="button" disabled>Next Goal &rarr;</button>
+      <div id="goal-dots" class="dots-row"></div>
+    </section>
+
+    <section id="screen-learning" class="screen">
+      <div class="screen-body">
+        <div class="header-row">
+          <span id="learning-position" class="accent-label"></span>
+          <span id="learning-category-tag" class="status-tag" hidden></span>
+        </div>
+        <div class="divider"></div>
+
+        <h1 id="learning-title" class="goal-title"></h1>
+
+        <div id="learning-date-row" class="meta-row" hidden>
+          <span id="learning-date" class="dim-label"></span>
+        </div>
+
+        <div id="learning-nowwhat-block" class="ifthen-block" hidden>
+          <div class="section-label">NOW WHAT</div>
+          <div id="learning-nowwhat" class="ifthen-text"></div>
+        </div>
+
+        <div class="spacer"></div>
+      </div>
+
+      <button id="next-learning-btn" class="next-btn" type="button" disabled>Next &rsaquo;</button>
+      <div id="learning-dots" class="dots-row"></div>
+    </section>
+
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

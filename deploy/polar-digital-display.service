@@ -1,0 +1,20 @@
+[Unit]
+Description=Polar Digital Display backend
+# time-sync.target: the Pi has no battery-backed clock and AWS rejects requests
+# signed with a stale time. Needs systemd-time-wait-sync.service enabled.
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+User=axs192
+WorkingDirectory=/home/axs192/polar_digital_display
+EnvironmentFile=/etc/polar-digital-display/env
+Environment=PYTHONUNBUFFERED=1
+# Nothing should write to the SD card while running.
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/axs192/polar_digital_display/.venv/bin/python -m polar_digital_display
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

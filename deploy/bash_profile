@@ -1,0 +1,7 @@
+# Installed as ~/.bash_profile: starts the kiosk on the physical console only.
+# Bash skips ~/.profile when this file exists, so load it here (it puts uv on PATH).
+[ -f "$HOME/.profile" ] && . "$HOME/.profile"
+
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec startx -- -nocursor
+fi

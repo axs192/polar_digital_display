@@ -1,0 +1,16 @@
+#!/bin/sh
+# Installed as ~/.xinitrc: the whole X session is one fullscreen Chromium.
+xset s off
+xset -dpms
+xset s noblank
+unclutter -idle 0 &
+
+# Wait for the backend however long it takes: it starts only once the network is
+# up and the clock has synced, and Chromium never retries a "can't be reached" page.
+until curl -sf -o /dev/null http://127.0.0.1:8000/; do
+    sleep 2
+done
+
+exec chromium --kiosk --no-first-run --disable-infobars --incognito \
+    --noerrdialogs --disable-session-crashed-bubble \
+    --check-for-update-interval=31536000 http://127.0.0.1:8000/

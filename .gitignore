@@ -1,0 +1,15 @@
+.venv/
+.claude/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Kivy's own generated cache/log dirs
+.kivy/
+
+# secrets — never commit these
+.env
+secrets/
+*firebase*service*account*.json

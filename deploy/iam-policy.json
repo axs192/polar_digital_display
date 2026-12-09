@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadActivePlan",
+      "Effect": "Allow",
+      "Action": "dynamodb:GetItem",
+      "Resource": "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-plans"
+    },
+    {
+      "Sid": "ReadSessionsAndExercises",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": [
+        "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-sessions",
+        "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-exercise-data"
+      ]
+    }
+  ]
+}
