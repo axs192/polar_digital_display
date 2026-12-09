@@ -146,9 +146,12 @@ def create_app(config: Config, use_fixtures: bool) -> Flask:
 
     def _fetch_all(result: dict[str, Any]) -> None:
         try:
-            result["training"] = refresh.fetch_training_view_model(config, use_fixtures)
-            result["goals"] = refresh.fetch_goals(config, use_fixtures)
-            result["learning"] = refresh.fetch_learning_records(config, use_fixtures)
+            # One update, so `result` holds everything or (if any fetch raises) nothing.
+            result.update(
+                training=refresh.fetch_training_view_model(config, use_fixtures),
+                goals=refresh.fetch_goals(config, use_fixtures),
+                learning=refresh.fetch_learning_records(config, use_fixtures),
+            )
         except Exception:
             # Broad on purpose: this is a background refresh boundary talking to
             # DynamoDB/Firestore -- any failure there should be logged and
