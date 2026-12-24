@@ -33,6 +33,9 @@ SAMPLE_PLAN = SeasonPlan(
     ],
 )
 
+SAMPLE_ACTIVITY_SCORES: dict[int, float] = {0: 12.0, 1: 35.4, 3: 0.0, 4: 8.0, 5: 65.0, 6: 0.0}
+"""Activity score by days before today. Day 2 is left out to demo a day with no data."""
+
 SAMPLE_LEARNING_RECORDS: list[dict[str, Any]] = [
     {
         "id": "l1",

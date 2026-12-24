@@ -3,7 +3,7 @@
 
   const track = document.getElementById("track");
   const screens = Array.from(document.querySelectorAll(".screen"));
-  let current = 0; // 0 = training, 1 = goal, 2 = learning
+  let current = 0; // index into `screens`, in page order
 
   track.style.width = `${screens.length * 100}%`;
   screens.forEach((screen) => {
@@ -131,6 +131,34 @@
     document.getElementById("coaching-body").textContent = t.coaching_body;
   }
 
+  function applyActivity(a) {
+    if (!a) return;
+    document.getElementById("activity-body").hidden = false;
+
+    const daysEl = document.getElementById("activity-days");
+    daysEl.innerHTML = "";
+    a.days.forEach((day) => {
+      const dayEl = document.createElement("div");
+      dayEl.className = day.is_today ? "activity-day today" : "activity-day";
+      const labelEl = document.createElement("span");
+      labelEl.textContent = day.label;
+      const scoreEl = document.createElement("span");
+      scoreEl.className = day.has_score ? "activity-day-score filled" : "activity-day-score";
+      scoreEl.textContent = day.score_label;
+      dayEl.append(labelEl, scoreEl);
+      daysEl.appendChild(dayEl);
+    });
+
+    const totalEl = document.getElementById("activity-total");
+    totalEl.textContent = a.total_label;
+    totalEl.classList.toggle("reward", a.goal_met);
+
+    const fill = document.getElementById("activity-ring-fill");
+    // A zero-length dash can still paint a dot at the start, so hide it outright.
+    fill.style.visibility = a.fill_fraction > 0 ? "visible" : "hidden";
+    fill.style.strokeDasharray = `${a.fill_fraction * 100} 100`;
+  }
+
   // A position-dot row is a fine idiom at a handful of items (4 goals) and
   // pure noise at dozens (37 learning records) -- past this many, the text
   // position label above it already says the same thing more legibly.
@@ -218,6 +246,7 @@
       if (!res.ok && res.status !== 503) return;
       const data = await res.json();
       applyTraining(data.training);
+      applyActivity(data.activity);
       applyGoal(data.goal);
       applyLearning(data.learning);
     } catch (err) {
@@ -260,8 +289,6 @@
   // block, so the kiosk doesn't get stuck on one screen all day. Arriving at
   // the goal/learning screen this way also advances to a fresh goal/record
   // (a manual swipe doesn't, so swiping back and forth won't skip any).
-  const GOAL_SCREEN = 1;
-  const LEARNING_SCREEN = 2;
   const ROTATION_STORAGE_KEY = "rotationEnabled";
   const rotationMinutes = parseFloat(document.body.dataset.rotationMinutes) || 0;
   const rotationToggle = document.getElementById("rotation-toggle");
@@ -295,8 +322,8 @@
   function rotate() {
     const next = (current + 1) % screens.length;
     showScreen(next);
-    if (next === GOAL_SCREEN) advanceGoal();
-    else if (next === LEARNING_SCREEN) advanceLearning();
+    if (screens[next].id === "screen-goal") advanceGoal();
+    else if (screens[next].id === "screen-learning") advanceLearning();
     scheduleRotation();
   }
 

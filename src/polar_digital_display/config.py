@@ -38,6 +38,8 @@ class Config:
     # (counted from the last swipe/tap). 0 turns automatic rotation off.
     rotation_interval_minutes: float = 40.0
 
+    health_dynamodb_table: str = "runplan-health-metrics"
+
 
 def load_config(use_fixtures: bool = False) -> Config:
     """Load configuration from environment variables.
@@ -73,6 +75,7 @@ def load_config(use_fixtures: bool = False) -> Config:
         log_level=os.getenv("LOG_LEVEL", "INFO"),
         host=os.getenv("SERVER_HOST", "127.0.0.1"),
         port=int(os.getenv("SERVER_PORT", "8000")),
+        health_dynamodb_table=os.getenv("HEALTH_DYNAMODB_TABLE", "runplan-health-metrics"),
         runner_level=os.getenv("RUNNER_LEVEL", "intermediate"),
         rotation_interval_minutes=_get_float("ROTATION_INTERVAL_MINUTES", 40),
     )

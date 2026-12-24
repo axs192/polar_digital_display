@@ -24,6 +24,7 @@ from polar_digital_display.learning import goal_cursor, learning_cursor
 from polar_digital_display.learning.goal_models import Goal
 from polar_digital_display.learning.learning_models import LearningRecord
 from polar_digital_display.presentation import (
+    ActivityViewModel,
     GoalViewModel,
     LearningViewModel,
     TrainingViewModel,
@@ -73,6 +74,7 @@ class _State:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.training_view_model: TrainingViewModel | None = None
+        self.activity_view_model: ActivityViewModel | None = None
         self.goals: list[Goal] = []
         self.goal_index: int = 0
         self.learning_records: list[LearningRecord] = []
@@ -146,9 +148,13 @@ def create_app(config: Config, use_fixtures: bool) -> Flask:
 
     def _fetch_all(result: dict[str, Any]) -> None:
         try:
-            result["training"] = refresh.fetch_training_view_model(config, use_fixtures)
-            result["goals"] = refresh.fetch_goals(config, use_fixtures)
-            result["learning"] = refresh.fetch_learning_records(config, use_fixtures)
+            # One update, so `result` holds everything or (if any fetch raises) nothing.
+            result.update(
+                training=refresh.fetch_training_view_model(config, use_fixtures),
+                activity=refresh.fetch_activity_view_model(config, use_fixtures),
+                goals=refresh.fetch_goals(config, use_fixtures),
+                learning=refresh.fetch_learning_records(config, use_fixtures),
+            )
         except Exception:
             # Broad on purpose: this is a background refresh boundary talking to
             # DynamoDB/Firestore -- any failure there should be logged and
@@ -181,6 +187,7 @@ def create_app(config: Config, use_fixtures: bool) -> Flask:
             return False
         with state.lock:
             state.training_view_model = result["training"]
+            state.activity_view_model = result["activity"]
             state.goals = result["goals"]
             state.goal_index = goal_cursor.clamp_index(state.goal_index, len(result["goals"]))
             state.learning_records = result["learning"]
@@ -225,17 +232,18 @@ def create_app(config: Config, use_fixtures: bool) -> Flask:
     def api_state() -> ResponseReturnValue:
         with state.lock:
             training_view_model = state.training_view_model
+            activity_view_model = state.activity_view_model
             goal_data = _goal_dict(state)
             learning_data = _learning_dict(state)
-        if training_view_model is None:
-            return jsonify({"training": None, "goal": goal_data, "learning": learning_data}), 503
-        return jsonify(
-            {
-                "training": _training_dict(training_view_model),
-                "goal": goal_data,
-                "learning": learning_data,
-            }
-        )
+        # A refresh fills every field or none, so these two are missing together.
+        ready = training_view_model is not None and activity_view_model is not None
+        payload = {
+            "training": _training_dict(training_view_model) if training_view_model else None,
+            "activity": asdict(activity_view_model) if activity_view_model else None,
+            "goal": goal_data,
+            "learning": learning_data,
+        }
+        return jsonify(payload), 200 if ready else 503
 
     @app.post("/api/goal/next")
     def api_goal_next() -> ResponseReturnValue:

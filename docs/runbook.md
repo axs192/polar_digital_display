@@ -25,7 +25,7 @@ issue or this file.
 ## Part 1. AWS access *(laptop)*
 
 The `runplan-dev` CLI profile is an assumed admin role, which can't be used on the Pi, so the
-Pi gets its own IAM user that can only read the three tables
+Pi gets its own IAM user that can only read the four tables
 ([`deploy/iam-policy.json`](../deploy/iam-policy.json)).
 
 ```bash
@@ -152,7 +152,7 @@ sudo reboot
 ```
 
 The screen should come up showing this week's training. Check the planned hours against the
-runplan Planner, and swipe through all three screens. **Don't start Part 7 until this works.**
+runplan Planner, and swipe through all four screens. **Don't start Part 7 until this works.**
 
 ## Part 7. Make it safe to switch off at the mains *(pi)*
 
@@ -183,6 +183,23 @@ systemctl status polar-digital-display      # active (running)
 
 Then test it: pull the plug and plug it back in several times, including during the first
 minute of boot. It should come back by itself every time.
+
+### If `/` still says `ext4`
+
+Compare `uname -r` with the versions in `ls /boot/initrd.img-*`. If the running kernel isn't
+one of them (for example it ends `-v8+`, which is what `rpi-update` installs), the read-only
+layer can't load and the Pi quietly starts up writable. Put the standard kernel back, using
+the `-v8` version from that `ls` as `<version>`:
+
+```bash
+sudo mount -o remount,rw /boot/firmware
+sudo apt update
+sudo apt install --reinstall -y raspi-firmware linux-image-<version>
+cmp /boot/firmware/kernel8.img /boot/vmlinuz-<version> && echo "kernel OK"
+sudo reboot                                  # only if it printed "kernel OK"
+```
+
+Never run `rpi-update` on this Pi.
 
 ---
 
@@ -267,6 +284,7 @@ All in `/etc/polar-digital-display/env`.
 | `PLANS_DYNAMODB_TABLE` | `runplan-plans` | Plans and the active-plan pointer |
 | `SESSIONS_DYNAMODB_TABLE` | `runplan-sessions` | The plan's sessions |
 | `ACTUALS_DYNAMODB_TABLE` | `runplan-exercise-data` | Completed exercises |
+| `HEALTH_DYNAMODB_TABLE` | `runplan-health-metrics` | Daily activity scores |
 | `FIREBASE_SERVICE_ACCOUNT_PATH`, `FIREBASE_UID` | required | Goals and learning records |
 | `REFRESH_INTERVAL_SECONDS` | `1800` | How often data is re-fetched |
 | `ROTATION_INTERVAL_MINUTES` | `40` | Minutes before moving to the next screen; `0` = off |
