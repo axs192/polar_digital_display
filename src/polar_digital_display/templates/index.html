@@ -50,6 +50,38 @@
       </div>
     </section>
 
+    <section id="screen-activity" class="screen">
+      <div class="screen-body">
+        <div class="header-row">
+          <span class="accent-label">ACTIVITY SCORE</span>
+          <span class="dim-label">Last 7 days</span>
+        </div>
+        <div class="divider"></div>
+
+        <div id="activity-body" class="activity-body" hidden>
+          <div id="activity-days" class="activity-days"></div>
+          <div class="activity-ring">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <!-- Runs along x, which the circle's -90 degree turn points upwards. -->
+                <linearGradient id="ring-gradient" x1="1" y1="0" x2="0" y2="0">
+                  <stop offset="0" stop-color="#1fbfa0" />
+                  <stop offset="1" stop-color="#c6f27a" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="100" cy="100" r="90" />
+              <circle id="activity-ring-fill" class="ring-fill" cx="100" cy="100" r="90"
+                      pathLength="100" transform="rotate(-90 100 100)" />
+            </svg>
+            <div class="ring-label">
+              <span id="activity-total" class="ring-total"></span>
+              <span class="section-label">Total</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="screen-goal" class="screen">
       <div class="screen-body">
         <div class="header-row">

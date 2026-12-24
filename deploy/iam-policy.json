@@ -8,12 +8,13 @@
       "Resource": "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-plans"
     },
     {
-      "Sid": "ReadSessionsAndExercises",
+      "Sid": "ReadSessionsExercisesAndHealth",
       "Effect": "Allow",
       "Action": "dynamodb:Query",
       "Resource": [
         "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-sessions",
-        "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-exercise-data"
+        "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-exercise-data",
+        "arn:aws:dynamodb:eu-west-2:<account-id>:table/runplan-health-metrics"
       ]
     }
   ]

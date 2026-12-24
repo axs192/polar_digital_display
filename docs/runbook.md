@@ -25,7 +25,7 @@ issue or this file.
 ## Part 1. AWS access *(laptop)*
 
 The `runplan-dev` CLI profile is an assumed admin role, which can't be used on the Pi, so the
-Pi gets its own IAM user that can only read the three tables
+Pi gets its own IAM user that can only read the four tables
 ([`deploy/iam-policy.json`](../deploy/iam-policy.json)).
 
 ```bash
@@ -152,7 +152,7 @@ sudo reboot
 ```
 
 The screen should come up showing this week's training. Check the planned hours against the
-runplan Planner, and swipe through all three screens. **Don't start Part 7 until this works.**
+runplan Planner, and swipe through all four screens. **Don't start Part 7 until this works.**
 
 ## Part 7. Make it safe to switch off at the mains *(pi)*
 
@@ -284,6 +284,7 @@ All in `/etc/polar-digital-display/env`.
 | `PLANS_DYNAMODB_TABLE` | `runplan-plans` | Plans and the active-plan pointer |
 | `SESSIONS_DYNAMODB_TABLE` | `runplan-sessions` | The plan's sessions |
 | `ACTUALS_DYNAMODB_TABLE` | `runplan-exercise-data` | Completed exercises |
+| `HEALTH_DYNAMODB_TABLE` | `runplan-health-metrics` | Daily activity scores |
 | `FIREBASE_SERVICE_ACCOUNT_PATH`, `FIREBASE_UID` | required | Goals and learning records |
 | `REFRESH_INTERVAL_SECONDS` | `1800` | How often data is re-fetched |
 | `ROTATION_INTERVAL_MINUTES` | `40` | Minutes before moving to the next screen; `0` = off |

@@ -8,12 +8,18 @@ from polar_digital_display.server import create_app
 
 _FETCH_PLAN = "polar_digital_display.training.runplan_store.fetch_active_season_plan"
 _FETCH_GOALS = "polar_digital_display.learning.goals_store.fetch_in_progress_goals"
+_FETCH_ACTIVITY = "polar_digital_display.training.activity_store.daily_activity_scores"
 _FETCH_LEARNING = "polar_digital_display.learning.learning_store.fetch_learning_records"
 
 
 class PartialRefreshFailureTests(unittest.TestCase):
     def _state_status_when_failing(self, failing: str) -> int:
-        fakes = {_FETCH_PLAN: None, _FETCH_GOALS: [], _FETCH_LEARNING: []}
+        fakes = {
+            _FETCH_PLAN: None,
+            _FETCH_ACTIVITY: {},
+            _FETCH_GOALS: [],
+            _FETCH_LEARNING: [],
+        }
         patches = [
             patch(target, side_effect=FileNotFoundError("no key file"))
             if target == failing
@@ -32,6 +38,14 @@ class PartialRefreshFailureTests(unittest.TestCase):
 
     def test_server_still_starts_when_learning_records_cannot_be_read(self) -> None:
         self.assertEqual(self._state_status_when_failing(_FETCH_LEARNING), 503)
+
+
+class ActivityStateTests(unittest.TestCase):
+    def test_state_carries_seven_days_of_activity(self) -> None:
+        app = create_app(load_config(use_fixtures=True), use_fixtures=True)
+        activity = app.test_client().get("/api/state").get_json()["activity"]
+        self.assertEqual(len(activity["days"]), 7)
+        self.assertEqual(activity["days"][-1]["label"], "Today")
 
 
 if __name__ == "__main__":
