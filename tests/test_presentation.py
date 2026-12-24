@@ -1,11 +1,12 @@
 """Unit tests for polar_digital_display.presentation (pure, no mocking, no Kivy)."""
 
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 from polar_digital_display.learning.goal_models import Goal, ProgressUpdate
 from polar_digital_display.learning.learning_models import LearningRecord
 from polar_digital_display.presentation import (
+    build_activity_view_model,
     build_goal_view_model,
     build_learning_view_model,
     build_training_view_model,
@@ -300,6 +301,49 @@ class BuildLearningViewModelTests(unittest.TestCase):
         view_model = build_learning_view_model(record)
         self.assertEqual(len(view_model.title), 90)
         self.assertTrue(view_model.title.endswith("…"))
+
+
+class BuildActivityViewModelTests(unittest.TestCase):
+    TODAY = date(2026, 12, 24)  # a Thursday
+
+    def _days_ago(self, days: int) -> date:
+        return self.TODAY - timedelta(days=days)
+
+    def test_shows_the_last_seven_days_with_today_last(self) -> None:
+        view_model = build_activity_view_model({}, self.TODAY)
+        self.assertEqual(
+            [day.label for day in view_model.days], ["F", "S", "S", "M", "T", "W", "Today"]
+        )
+        self.assertEqual([day.is_today for day in view_model.days], [False] * 6 + [True])
+
+    def test_thursday_is_distinguished_from_tuesday(self) -> None:
+        view_model = build_activity_view_model({}, date(2026, 12, 25))
+        self.assertEqual(view_model.days[-2].label, "Th")
+
+    def test_a_missing_day_is_a_dash_and_a_zero_day_is_a_zero(self) -> None:
+        view_model = build_activity_view_model({self._days_ago(1): 0.0}, self.TODAY)
+        missing, zero = view_model.days[0], view_model.days[5]
+        self.assertEqual((missing.score_label, missing.has_score), ("–", False))
+        self.assertEqual((zero.score_label, zero.has_score), ("0", False))
+
+    def test_total_is_the_sum_of_the_shown_days(self) -> None:
+        scores = {self._days_ago(2): 10.5, self._days_ago(1): 20.5, self.TODAY: 30.4}
+        view_model = build_activity_view_model(scores, self.TODAY)
+        self.assertEqual([day.score_label for day in view_model.days[4:]], ["11", "21", "30"])
+        self.assertEqual(view_model.total_label, "62")
+        self.assertAlmostEqual(view_model.fill_fraction, 0.62)
+        self.assertFalse(view_model.goal_met)
+
+    def test_days_outside_the_window_are_ignored(self) -> None:
+        view_model = build_activity_view_model({self._days_ago(7): 65.0}, self.TODAY)
+        self.assertEqual(view_model.total_label, "0")
+
+    def test_ring_is_full_from_100_while_the_total_keeps_counting(self) -> None:
+        scores = {self._days_ago(1): 65.0, self.TODAY: 65.0}
+        view_model = build_activity_view_model(scores, self.TODAY)
+        self.assertEqual(view_model.total_label, "130")
+        self.assertEqual(view_model.fill_fraction, 1.0)
+        self.assertTrue(view_model.goal_met)
 
 
 if __name__ == "__main__":

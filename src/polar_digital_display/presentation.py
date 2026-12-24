@@ -1,4 +1,4 @@
-"""Pure view-model builders for the training and goal screens.
+"""Pure view-model builders for the display's screens.
 
 Hardware-agnostic like polar_plan_sign's display/layout.py, but builds plain
 data (for Kivy property binding) instead of pixel-level draw operations --
@@ -8,9 +8,9 @@ old module's hand-rolled character-width wrapping isn't needed here.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from polar_digital_display import coaching
 from polar_digital_display.formatting import (
@@ -272,4 +272,66 @@ def build_learning_view_model(record: LearningRecord) -> LearningViewModel:
         date_label=format_date_set(record.date_set),
         now_what_label=record.now_what,
         has_now_what=bool(record.now_what),
+    )
+
+
+_WEEKDAY_LABELS = ("M", "T", "W", "Th", "F", "S", "S")
+_ACTIVITY_TARGET = 100
+"""The 7-day total at which the ring is full."""
+
+
+@dataclass(frozen=True)
+class ActivityDay:
+    """One day's circle on the activity screen."""
+
+    label: str
+    score_label: str
+    has_score: bool
+    """True only for a score above zero, which is what fills the circle."""
+    is_today: bool
+
+
+@dataclass(frozen=True)
+class ActivityViewModel:
+    """Everything the activity screen needs to render, already formatted."""
+
+    days: tuple[ActivityDay, ...]
+    total_label: str
+    fill_fraction: float
+    goal_met: bool
+
+
+def build_activity_view_model(scores: Mapping[date, float], today: date) -> ActivityViewModel:
+    """Build the activity screen's view model for the seven days ending `today`.
+
+    Args:
+        scores: Activity score by day. A day without one shows a dash and counts
+            as zero; days outside the window are ignored.
+        today: The last (right-most) day shown.
+
+    Returns:
+        The formatted view model. Its total is the sum of the whole numbers shown
+        for each day, so the screen always adds up.
+    """
+    days: list[ActivityDay] = []
+    total = 0
+    for days_ago in range(6, -1, -1):
+        day = today - timedelta(days=days_ago)
+        score = scores.get(day)
+        # Halves round up; round() would take 10.5 down to 10.
+        shown = int(score + 0.5) if score is not None else 0
+        total += shown
+        days.append(
+            ActivityDay(
+                label="Today" if day == today else _WEEKDAY_LABELS[day.weekday()],
+                score_label=str(shown) if score is not None else "–",
+                has_score=shown > 0,
+                is_today=day == today,
+            )
+        )
+    return ActivityViewModel(
+        days=tuple(days),
+        total_label=str(total),
+        fill_fraction=min(total / _ACTIVITY_TARGET, 1.0),
+        goal_met=total >= _ACTIVITY_TARGET,
     )

@@ -386,6 +386,108 @@ html, body {
   background: var(--accent);
 }
 
+.activity-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.activity-days {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 620px;
+}
+
+.activity-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 60px;
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.activity-day-score {
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--button-bg-disabled);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.activity-day-score.filled {
+  background: var(--button-bg-disabled);
+}
+
+.activity-day.today {
+  color: var(--text);
+}
+
+.activity-day.today .activity-day-score {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.activity-ring {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  flex-shrink: 0;
+}
+
+.activity-ring svg {
+  display: block; /* inline would add a few px of scroll below the ring */
+  width: 100%;
+  height: 100%;
+}
+
+.ring-track,
+.ring-fill {
+  fill: none;
+  stroke-width: 16;
+}
+
+.ring-track {
+  stroke: var(--bar-track);
+}
+
+/* pathLength="100" on the circle makes the dash lengths percentages. */
+.ring-fill {
+  stroke: url(#ring-gradient);
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 0.4s ease;
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-total {
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 1;
+  color: #1fbfa0;
+}
+
+.ring-total.reward {
+  color: var(--reward);
+}
+
 /* Small corner toggle for automatic screen rotation. Bottom-left keeps it
    clear of the clock (top-right) and the Next buttons (full-width, bottom). */
 .rotation-toggle {

@@ -42,6 +42,11 @@ that switch; only the UI layer was rebuilt.
 - **This week** -- target hours, hours actually run, a progress bar, hours
   remaining (or "GOAL MET"), and a short rule-based coaching message
   (`coaching.py`) classifying pace as ahead/on-track/behind.
+- **Activity score** -- the last seven days' scores (today included) above a
+  ring showing their total, full at 100. A day with no data shows a dash and
+  counts as 0. runplan works the scores out; this screen only reads them. The
+  layout is modelled on the Mia Health app (see
+  [`THIRD-PARTY.md`](THIRD-PARTY.md)).
 - **Goal of the day** -- one in-progress goal's title, its stated *why*, how
   long ago it was last updated (flagged as stale past two weeks) with the
   latest progress note, date set, abbreviated timeframe, and an obstacle
@@ -61,10 +66,14 @@ out of reach below the fold.
 
 - **runplan** (DynamoDB, AWS account `runplan-dev`, `eu-west-2`) -- the active
   training plan and its sessions (weekly target hours are added up from the
-  planned running sessions), and completed-run hours. Activating a different
+  planned running sessions), completed-run hours, and daily activity scores. Activating a different
   plan in runplan switches the display on its next refresh.
 - **Firestore** -- in-progress goals from `users/{uid}/goals`, and learning
   records from `users/{uid}/learning`.
+
+## Third-party notices
+
+See [`THIRD-PARTY.md`](THIRD-PARTY.md).
 
 ## Setting up and running it
 

@@ -11,15 +11,20 @@ data on-device, so it gets a real test despite the rest of this module not.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from polar_digital_display import sample_data
 from polar_digital_display.config import Config
 from polar_digital_display.learning import goals_store, learning_store
 from polar_digital_display.learning.goal_models import Goal, ProgressUpdate
 from polar_digital_display.learning.learning_models import LearningRecord
-from polar_digital_display.presentation import TrainingViewModel, build_training_view_model
-from polar_digital_display.training import actuals_store, runplan_store
+from polar_digital_display.presentation import (
+    ActivityViewModel,
+    TrainingViewModel,
+    build_activity_view_model,
+    build_training_view_model,
+)
+from polar_digital_display.training import activity_store, actuals_store, runplan_store
 from polar_digital_display.training.current_week import (
     PlanStatus,
     active_theme_names,
@@ -122,6 +127,30 @@ def fetch_training_view_model(
         focus=focus,
         runner_level=config.runner_level,
     )
+
+
+def fetch_activity_view_model(config: Config, use_fixtures: bool) -> ActivityViewModel:
+    """Fetch the last seven days of activity scores and build the view model.
+
+    Args:
+        config: Runtime configuration (runplan user id and health table name).
+        use_fixtures: When True, use built-in sample data instead of AWS.
+
+    Returns:
+        The activity screen's view model.
+    """
+    today = date.today()
+    scores = (
+        {
+            today - timedelta(days=days_ago): score
+            for days_ago, score in sample_data.SAMPLE_ACTIVITY_SCORES.items()
+        }
+        if use_fixtures
+        else activity_store.daily_activity_scores(
+            config.runplan_uid, today, config.health_dynamodb_table
+        )
+    )
+    return build_activity_view_model(scores, today)
 
 
 def fetch_goals(config: Config, use_fixtures: bool) -> list[Goal]:
